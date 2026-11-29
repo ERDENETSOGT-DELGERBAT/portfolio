@@ -1,4 +1,5 @@
-import { useState } from 'react';
+
+import { useState, useEffect } from 'react';
 import ProjectList from './components/ProjectList.jsx';
 import FilterBar from './components/FilterBar.jsx';
 import projects from './data/projects.js';
@@ -30,6 +31,49 @@ const skills = [
   }
 ];
 
+// Week 13: Title Sync using useEffect
+function TitleSync() {
+  const [text, setText] = useState('');
+
+  useEffect(() => {
+    document.title = text || 'WebPro';
+
+    return () => {
+      document.title = 'WebPro';
+    };
+  }, [text]);
+
+  return (
+    <section className="projects-section" id="title-sync">
+      <p className="section-number">04 / REACT EFFECTS</p>
+      <h2>Title Sync</h2>
+
+      <div className="section-content">
+        <p>
+          Type something below to change the browser tab title.
+        </p>
+
+        <input
+          type="text"
+          value={text}
+          onChange={(event) => setText(event.target.value)}
+          placeholder="Type to change the tab title..."
+          aria-label="Enter new browser tab title"
+          style={{
+            width: '100%',
+            maxWidth: '480px',
+            padding: '12px 14px',
+            border: '1px solid var(--line)',
+            background: 'var(--surface)',
+            color: 'var(--ink)',
+            font: 'inherit'
+          }}
+        />
+      </div>
+    </section>
+  );
+}
+
 function App() {
   const [darkMode, setDarkMode] = useState(false);
   const [selectedTechnology, setSelectedTechnology] = useState('All');
@@ -57,10 +101,12 @@ function App() {
           <a className="brand" href="#home">
             Erdenetsogt <span>Delgerbat</span>
           </a>
+
           <div className="nav-links">
             <a href="#about">About</a>
             <a href="#skills">Skills</a>
             <a href="#projects">Projects</a>
+            <a href="#title-sync">Title Sync</a>
           </div>
 
           <button
@@ -86,6 +132,7 @@ function App() {
               <br />
               Delgerbat<span>.</span>
             </h1>
+
             <p className="hero-description">
               Computer Engineering student at Gachon University.
               This portfolio presents selected coursework and projects
@@ -96,6 +143,7 @@ function App() {
               <a className="button-primary" href="#projects">
                 Explore projects <span>↗</span>
               </a>
+
               <a className="underlined-link" href="#about">
                 More about me
               </a>
@@ -111,6 +159,7 @@ function App() {
               <span>UNIVERSITY</span>
               <strong>Gachon University</strong>
             </div>
+
             <div className="profile-detail">
               <span>MAJOR</span>
               <strong>Computer Engineering</strong>
@@ -131,6 +180,7 @@ function App() {
               <span>Coursework and development</span>
             </div>
           </div>
+
           <div className="fact">
             <span className="fact-number">06</span>
             <div>
@@ -159,12 +209,14 @@ function App() {
               I am a Computer Engineering student at Gachon University,
               interested in programming, web development, and technology.
             </p>
+
             <p>
               Through my Web Programming coursework, I have been developing
               practical skills in HTML, CSS, JavaScript, and React.
               This portfolio brings together individual assignments and
               collaborative projects completed during my studies.
             </p>
+
             <button
               className="theme-toggle"
               type="button"
@@ -174,6 +226,7 @@ function App() {
             >
               {showMoreAbout ? 'Hide details' : 'Show more details'}
             </button>
+
             {showMoreAbout && (
               <p id="about-extra">
                 This portfolio is updated as I complete new coursework and
@@ -187,6 +240,7 @@ function App() {
         <section className="skills-section" id="skills">
           <p className="section-number">02 / SKILLS</p>
           <h2>Technologies and tools</h2>
+
           <div className="skills-grid">
             {skills.map((skill) => (
               <article className="skill-item" key={skill.name}>
@@ -206,6 +260,7 @@ function App() {
               featuring recipe discovery, search, and favourites.
             </p>
           </div>
+
           <a
             className="featured-link"
             href="https://erdenetsogt-delgerbat.github.io/team-Project/"
@@ -219,6 +274,7 @@ function App() {
         <section className="projects-section" id="projects">
           <p className="section-number">03 / SELECTED WORK</p>
           <h2>Projects</h2>
+
           <FilterBar
             technologies={technologies}
             selectedTechnology={selectedTechnology}
@@ -227,11 +283,14 @@ function App() {
 
           <ProjectList projects={filteredProjects} />
         </section>
+
+        <TitleSync />
       </main>
 
       <footer className="site-footer">
         <div className="footer-inner">
           <strong>Erdenetsogt Delgerbat</strong>
+
           <a
             href="https://github.com/ERDENETSOGT-DELGERBAT"
             target="_blank"
