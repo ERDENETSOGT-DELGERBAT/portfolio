@@ -10,16 +10,29 @@ import {
   useLocation,
   useParams
 } from 'react-router-dom';
+
 import ProjectList from './components/ProjectList.jsx';
 import FilterBar from './components/FilterBar.jsx';
 import localProjects from './data/projects.js';
 import useFetch from './hooks/useFetch.js';
-import { COMMIT_LIMIT, GITHUB_USERNAME, REPOSITORY_LIMIT } from './data.js';
+import {
+  COMMIT_LIMIT,
+  GITHUB_USERNAME,
+  REPOSITORY_LIMIT
+} from './data.js';
 
 const API_ROOT = 'https://api.github.com';
-const WEB_PROGRAMMING_ROOT = 'https://github.com/ERDENETSOGT-DELGERBAT/Web-Programming/tree/main/week%2015/node-projects';
-const WEEK15_PAGE = 'https://erdenetsogt-delgerbat.github.io/Web-Programming/week%2015/';
-const moneyDate = (value) => value ? new Date(value).toLocaleDateString() : 'Not available';
+
+const WEB_PROGRAMMING_ROOT =
+  'https://github.com/ERDENETSOGT-DELGERBAT/Web-Programming/tree/main/week%2015/node-projects';
+
+const WEEK15_PAGE =
+  'https://erdenetsogt-delgerbat.github.io/Web-Programming/week%2015/';
+
+const LIVE_NODE_SERVER = 'https://week15-node-lab.onrender.com';
+
+const moneyDate = (value) =>
+  value ? new Date(value).toLocaleDateString() : 'Not available';
 
 const extraStyles = `
 .router-main{width:min(1160px,calc(100% - 64px));margin:36px auto 80px;min-height:58vh}
@@ -61,6 +74,8 @@ const extraStyles = `
 .node-card-link{color:var(--ink);text-decoration:none}
 .node-card-link:hover{border-color:var(--burgundy)}
 .node-card-link .github-meta{margin-top:14px}
+.node-server-links{display:flex;gap:12px;flex-wrap:wrap;margin-top:18px}
+.node-server-links a{padding:11px 15px;background:var(--burgundy);color:white;font-size:12px;font-weight:800}
 @media(max-width:680px){.router-main{width:calc(100% - 32px)}.route-grid{grid-template-columns:1fr}.router-main .hero{grid-template-columns:1fr;gap:28px;padding:50px 0}.router-main .hero h1{font-size:54px}.router-main .about-section{grid-template-columns:1fr;gap:20px}.nav-links{gap:12px;flex-wrap:wrap}.route-profile{align-items:flex-start}}
 `;
 
@@ -69,6 +84,7 @@ function PageTitle({ title }) {
 
   useEffect(() => {
     document.title = `${title} | Erdenetsogt Delgerbat`;
+
     return () => {
       document.title = 'Erdenetsogt Delgerbat | Portfolio';
     };
@@ -82,7 +98,9 @@ function Layout({ darkMode, setDarkMode }) {
     <div className={darkMode ? 'app dark router-layout' : 'app router-layout'}>
       <style>{extraStyles}</style>
 
-      <a className="skip-link" href="#route-main">Skip to content</a>
+      <a className="skip-link" href="#route-main">
+        Skip to content
+      </a>
 
       <header className="site-header">
         <nav className="navigation" aria-label="Main navigation">
@@ -91,17 +109,57 @@ function Layout({ darkMode, setDarkMode }) {
           </Link>
 
           <div className="nav-links">
-            <NavLink end to="/" className={({ isActive }) => isActive ? 'router-nav-active' : ''}>Home</NavLink>
-            <NavLink to="/about" className={({ isActive }) => isActive ? 'router-nav-active' : ''}>About</NavLink>
-            <NavLink to="/projects" className={({ isActive }) => isActive ? 'router-nav-active' : ''}>Projects</NavLink>
-            <NavLink to="/nodejs" className={({ isActive }) => isActive ? 'router-nav-active' : ''}>Node.js</NavLink>
-            <NavLink to="/contact" className={({ isActive }) => isActive ? 'router-nav-active' : ''}>Contact</NavLink>
+            <NavLink
+              end
+              to="/"
+              className={({ isActive }) =>
+                isActive ? 'router-nav-active' : ''
+              }
+            >
+              Home
+            </NavLink>
+
+            <NavLink
+              to="/about"
+              className={({ isActive }) =>
+                isActive ? 'router-nav-active' : ''
+              }
+            >
+              About
+            </NavLink>
+
+            <NavLink
+              to="/projects"
+              className={({ isActive }) =>
+                isActive ? 'router-nav-active' : ''
+              }
+            >
+              Projects
+            </NavLink>
+
+            <NavLink
+              to="/nodejs"
+              className={({ isActive }) =>
+                isActive ? 'router-nav-active' : ''
+              }
+            >
+              Node.js
+            </NavLink>
+
+            <NavLink
+              to="/contact"
+              className={({ isActive }) =>
+                isActive ? 'router-nav-active' : ''
+              }
+            >
+              Contact
+            </NavLink>
           </div>
 
           <button
             className="theme-toggle"
             type="button"
-            onClick={() => setDarkMode(v => !v)}
+            onClick={() => setDarkMode(value => !value)}
             aria-pressed={darkMode}
           >
             {darkMode ? 'Light mode' : 'Dark mode'}
@@ -115,7 +173,15 @@ function Layout({ darkMode, setDarkMode }) {
 
       <footer className="router-main route-footer">
         <strong>Erdenetsogt Delgerbat</strong>
-        <a href={`https://github.com/${GITHUB_USERNAME}`} target="_blank" rel="noreferrer">GitHub Profile ↗</a>
+
+        <a
+          href={`https://github.com/${GITHUB_USERNAME}`}
+          target="_blank"
+          rel="noreferrer"
+        >
+          GitHub Profile ↗
+        </a>
+
         <span>© 2026</span>
       </footer>
     </div>
@@ -126,13 +192,15 @@ function Home() {
   const [selectedTechnology, setSelectedTechnology] = useState('All');
 
   const technologies = useMemo(
-    () => [...new Set(localProjects.flatMap(p => p.techStack))].sort(),
+    () => [...new Set(localProjects.flatMap(project => project.techStack))].sort(),
     []
   );
 
   const filteredProjects = selectedTechnology === 'All'
     ? localProjects
-    : localProjects.filter(p => p.techStack.includes(selectedTechnology));
+    : localProjects.filter(project =>
+        project.techStack.includes(selectedTechnology)
+      );
 
   return (
     <>
@@ -140,17 +208,26 @@ function Home() {
 
       <section className="hero" id="home">
         <div className="hero-copy">
-          <p className="eyebrow">GACHON UNIVERSITY / COMPUTER ENGINEERING</p>
-          <h1>Erdenetsogt<br />Delgerbat<span>.</span></h1>
+          <p className="eyebrow">
+            GACHON UNIVERSITY / COMPUTER ENGINEERING
+          </p>
+
+          <h1>
+            Erdenetsogt<br />
+            Delgerbat<span>.</span>
+          </h1>
 
           <p className="hero-description">
-            Computer Engineering student at Gachon University. This portfolio presents selected coursework, collaborative work, and projects from my studies in web programming.
+            Computer Engineering student at Gachon University.
+            This portfolio presents selected coursework, collaborative
+            work, and projects from my studies in web programming.
           </p>
 
           <div className="hero-actions">
             <Link className="button-primary" to="/projects">
               Explore GitHub projects <span>↗</span>
             </Link>
+
             <Link className="underlined-link" to="/about">
               More about me
             </Link>
@@ -160,24 +237,47 @@ function Home() {
         <aside className="profile-panel">
           <p className="panel-label">STUDENT PROFILE</p>
           <h2>Erdenetsogt Delgerbat</h2>
-          <div className="profile-detail"><span>UNIVERSITY</span><strong>Gachon University</strong></div>
-          <div className="profile-detail"><span>MAJOR</span><strong>Computer Engineering</strong></div>
-          <div className="profile-detail"><span>FOCUS</span><strong>Programming and technology</strong></div>
+
+          <div className="profile-detail">
+            <span>UNIVERSITY</span>
+            <strong>Gachon University</strong>
+          </div>
+
+          <div className="profile-detail">
+            <span>MAJOR</span>
+            <strong>Computer Engineering</strong>
+          </div>
+
+          <div className="profile-detail">
+            <span>FOCUS</span>
+            <strong>Programming and technology</strong>
+          </div>
         </aside>
       </section>
 
       <section className="fact-strip">
         <div className="fact">
           <span className="fact-number">03</span>
-          <div><strong>Selected coursework</strong><span>Individual and team projects</span></div>
+          <div>
+            <strong>Selected coursework</strong>
+            <span>Individual and team projects</span>
+          </div>
         </div>
+
         <div className="fact">
           <span className="fact-number">06</span>
-          <div><strong>Core skill areas</strong><span>Web technologies and tools</span></div>
+          <div>
+            <strong>Core skill areas</strong>
+            <span>Web technologies and tools</span>
+          </div>
         </div>
+
         <div className="fact">
           <span className="fact-number">01</span>
-          <div><strong>Team project</strong><span>Collaborative development</span></div>
+          <div>
+            <strong>Team project</strong>
+            <span>Collaborative development</span>
+          </div>
         </div>
       </section>
 
@@ -185,9 +285,18 @@ function Home() {
         <div>
           <p className="section-number">FEATURED TEAM PROJECT</p>
           <h2>What's Cooking?</h2>
-          <p>A collaborative recipe website developed with classmates, featuring recipe discovery, search, and favourites.</p>
+          <p>
+            A collaborative recipe website developed with classmates,
+            featuring recipe discovery, search, and favourites.
+          </p>
         </div>
-        <a className="featured-link" href="https://erdenetsogt-delgerbat.github.io/team-Project/" target="_blank" rel="noreferrer">
+
+        <a
+          className="featured-link"
+          href="https://erdenetsogt-delgerbat.github.io/team-Project/"
+          target="_blank"
+          rel="noreferrer"
+        >
           View team project ↗
         </a>
       </section>
@@ -196,9 +305,15 @@ function Home() {
         <div>
           <p className="section-number">NODE.JS COURSEWORK</p>
           <h2>Node.js Projects</h2>
-          <p>Server-side JavaScript practice, HTTP routes, asynchronous file operations, and a command-line grade calculator.</p>
+          <p>
+            Server-side JavaScript practice, HTTP routes,
+            asynchronous file operations, and a command-line grade calculator.
+          </p>
         </div>
-        <Link className="featured-link" to="/nodejs">Explore Node.js work ↗</Link>
+
+        <Link className="featured-link" to="/nodejs">
+          Explore Node.js work ↗
+        </Link>
       </section>
 
       <section className="projects-section">
@@ -214,7 +329,9 @@ function Home() {
         <ProjectList projects={filteredProjects} />
 
         <p className="route-home-links">
-          <Link to="/projects">Explore live GitHub repositories →</Link>
+          <Link to="/projects">
+            Explore live GitHub repositories →
+          </Link>
         </p>
       </section>
     </>
@@ -222,7 +339,11 @@ function Home() {
 }
 
 function About() {
-  const { data: profile, loading, error } = useFetch(`${API_ROOT}/users/${GITHUB_USERNAME}`);
+  const {
+    data: profile,
+    loading,
+    error
+  } = useFetch(`${API_ROOT}/users/${GITHUB_USERNAME}`);
 
   return (
     <>
@@ -232,28 +353,51 @@ function About() {
         <p className="section-number">01 / ABOUT</p>
         <h1>About me</h1>
         <p className="route-lead">
-          Computer Engineering student at Gachon University, interested in programming, web development, and technology.
+          Computer Engineering student at Gachon University,
+          interested in programming, web development, and technology.
         </p>
       </div>
 
-      {loading && <p className="route-status">Loading GitHub profile…</p>}
-      {error && <p className="route-error">{error}</p>}
+      {loading && (
+        <p className="route-status">Loading GitHub profile…</p>
+      )}
+
+      {error && (
+        <p className="route-error">{error}</p>
+      )}
 
       {profile && (
         <section className="route-profile">
-          <img className="route-avatar" src={profile.avatar_url} alt={`${profile.login} avatar`} />
+          <img
+            className="route-avatar"
+            src={profile.avatar_url}
+            alt={`${profile.login} avatar`}
+          />
+
           <div>
             <h2>{profile.name || profile.login}</h2>
             <p>@{profile.login}</p>
             <p>{profile.bio || 'No public bio provided.'}</p>
 
             <div className="route-stats">
-              <span><strong>{profile.followers}</strong> followers</span>
-              <span><strong>{profile.following}</strong> following</span>
-              <span><strong>{profile.public_repos}</strong> public repositories</span>
+              <span>
+                <strong>{profile.followers}</strong> followers
+              </span>
+              <span>
+                <strong>{profile.following}</strong> following
+              </span>
+              <span>
+                <strong>{profile.public_repos}</strong> public repositories
+              </span>
             </div>
 
-            <a href={profile.html_url} target="_blank" rel="noreferrer">View GitHub profile ↗</a>
+            <a
+              href={profile.html_url}
+              target="_blank"
+              rel="noreferrer"
+            >
+              View GitHub profile ↗
+            </a>
           </div>
         </section>
       )}
@@ -261,7 +405,10 @@ function About() {
       <section className="route-panel">
         <h2>Education and interests</h2>
         <p>
-          I study Computer Engineering at Gachon University. My coursework includes web programming, databases, and software development. This portfolio collects selected work and live projects from my studies.
+          I study Computer Engineering at Gachon University.
+          My coursework includes web programming, databases,
+          and software development. This portfolio collects
+          selected work and live projects from my studies.
         </p>
       </section>
     </>
@@ -271,16 +418,25 @@ function About() {
 function Projects() {
   const [language, setLanguage] = useState('All');
 
-  const url = `${API_ROOT}/users/${GITHUB_USERNAME}/repos?per_page=${REPOSITORY_LIMIT}&sort=updated`;
-  const { data: repos, loading, error } = useFetch(url);
+  const url =
+    `${API_ROOT}/users/${GITHUB_USERNAME}/repos?per_page=${REPOSITORY_LIMIT}&sort=updated`;
+
+  const {
+    data: repos,
+    loading,
+    error
+  } = useFetch(url);
 
   const languages = useMemo(
-    () => ['All', ...new Set((repos || []).map(r => r.language).filter(Boolean))],
+    () => [
+      'All',
+      ...new Set((repos || []).map(repo => repo.language).filter(Boolean))
+    ],
     [repos]
   );
 
   const visible = (repos || []).filter(
-    r => language === 'All' || r.language === language
+    repo => language === 'All' || repo.language === language
   );
 
   return (
@@ -298,37 +454,68 @@ function Projects() {
       <div className="route-filter">
         <div>
           <label htmlFor="repo-language">Filter by language</label>
-          <select id="repo-language" value={language} onChange={e => setLanguage(e.target.value)}>
-            <option>All</option>
-            {languages.filter(x => x !== 'All').map(l => <option key={l}>{l}</option>)}
+
+          <select
+            id="repo-language"
+            value={language}
+            onChange={event => setLanguage(event.target.value)}
+          >
+            {languages.map(item => (
+              <option key={item}>{item}</option>
+            ))}
           </select>
         </div>
 
         <p className="note">
-          {repos ? `${visible.length} of ${repos.length} repositories` : 'Repository information loads from GitHub.'}
+          {repos
+            ? `${visible.length} of ${repos.length} repositories`
+            : 'Repository information loads from GitHub.'}
         </p>
       </div>
 
-      {loading && <p className="route-status">Loading repositories from GitHub…</p>}
-      {error && <p className="route-error">{error}</p>}
-      {repos && repos.length === 0 && <p className="route-status">No public repositories were found.</p>}
+      {loading && (
+        <p className="route-status">
+          Loading repositories from GitHub…
+        </p>
+      )}
+
+      {error && (
+        <p className="route-error">{error}</p>
+      )}
+
+      {repos && repos.length === 0 && (
+        <p className="route-status">
+          No public repositories were found.
+        </p>
+      )}
 
       <div className="route-grid">
         {visible.map(repo => (
           <article className="github-card" key={repo.id}>
             <h3>{repo.name}</h3>
+
             <p>{repo.description || 'No description provided.'}</p>
 
             <div className="github-meta">
-              {repo.language && <span className="github-badge">{repo.language}</span>}
-              <span className="github-badge">★ {repo.stargazers_count}</span>
-              <span className="github-badge">⑂ {repo.forks_count}</span>
+              {repo.language && (
+                <span className="github-badge">{repo.language}</span>
+              )}
+
+              <span className="github-badge">
+                ★ {repo.stargazers_count}
+              </span>
+
+              <span className="github-badge">
+                Forks: {repo.forks_count}
+              </span>
             </div>
 
             {repo.topics?.length > 0 && (
               <div className="github-meta">
                 {repo.topics.slice(0, 5).map(topic => (
-                  <span className="github-badge" key={topic}>{topic}</span>
+                  <span className="github-badge" key={topic}>
+                    {topic}
+                  </span>
                 ))}
               </div>
             )}
@@ -336,9 +523,19 @@ function Projects() {
             <p>Updated {moneyDate(repo.updated_at)}</p>
 
             <div className="github-meta">
-              <Link to={`/projects/${encodeURIComponent(repo.name)}`}>Details →</Link>
-              <a href={repo.html_url} target="_blank" rel="noreferrer">GitHub ↗</a>
-              {repo.homepage && <a href={repo.homepage} target="_blank" rel="noreferrer">Live demo ↗</a>}
+              <Link to={`/projects/${encodeURIComponent(repo.name)}`}>
+                Details →
+              </Link>
+
+              <a href={repo.html_url} target="_blank" rel="noreferrer">
+                GitHub ↗
+              </a>
+
+              {repo.homepage && (
+                <a href={repo.homepage} target="_blank" rel="noreferrer">
+                  Live demo ↗
+                </a>
+              )}
             </div>
           </article>
         ))}
@@ -351,17 +548,21 @@ function NodeJSPage() {
   const projects = [
     {
       title: 'Simple Node.js HTTP Server',
-      description: 'A Node.js server using the built-in HTTP module, dotenv configuration, and asynchronous JSON file reading.',
+      description:
+        'A real Node.js HTTP server with routes, environment variables, and asynchronous JSON file reading.',
       tags: ['Node.js', 'HTTP', 'dotenv', 'fs/promises'],
       source: `${WEB_PROGRAMMING_ROOT}/node-lab`,
-      detail: 'GET / returns Welcome · GET /time returns the current time · GET /data reads data.json · unknown paths return 404.'
+      detail:
+        'GET / returns Welcome · GET /time returns the current time · GET /data reads data.json · unknown paths return 404.'
     },
     {
       title: 'Student Grade Calculator CLI',
-      description: 'A command-line program that reads five student records from JSON, calculates averages, assigns letter grades, and writes a results file.',
+      description:
+        'A command-line application that reads student scores, calculates averages, assigns grades, and writes JSON results.',
       tags: ['Node.js', 'CLI', 'JSON', 'fs/promises'],
       source: `${WEB_PROGRAMMING_ROOT}/grade-calculator`,
-      detail: 'Reads students.json · Calculates A–F grades · Writes grades.json · Prints a formatted console table.'
+      detail:
+        'Reads students.json · Calculates A–F grades · Writes grades.json · Prints a formatted console table.'
     }
   ];
 
@@ -373,34 +574,101 @@ function NodeJSPage() {
         <p className="section-number">05 / NODE.JS COURSEWORK</p>
         <h1>Node.js Projects</h1>
         <p className="route-lead">
-          Server-side JavaScript exercises completed for Web Programming Week 15.
+          Server-side JavaScript projects completed for Web Programming Week 15.
         </p>
       </div>
+
+      <section className="route-panel">
+        <h2>Live Node.js HTTP Server</h2>
+
+        <p>
+          My Node.js server is deployed and publicly accessible through Render.
+          Use the links below to test the actual server endpoints.
+        </p>
+
+        <p>
+          <strong>Server URL: </strong>
+          <a href={LIVE_NODE_SERVER} target="_blank" rel="noreferrer">
+            {LIVE_NODE_SERVER}
+          </a>
+        </p>
+
+        <div className="node-server-links">
+          <a href={LIVE_NODE_SERVER} target="_blank" rel="noreferrer">
+            Open Server ↗
+          </a>
+
+          <a
+            href={`${LIVE_NODE_SERVER}/time`}
+            target="_blank"
+            rel="noreferrer"
+          >
+            Test Time ↗
+          </a>
+
+          <a
+            href={`${LIVE_NODE_SERVER}/data`}
+            target="_blank"
+            rel="noreferrer"
+          >
+            View JSON Data ↗
+          </a>
+
+          <a
+            href={`${LIVE_NODE_SERVER}/health`}
+            target="_blank"
+            rel="noreferrer"
+          >
+            Check Health ↗
+          </a>
+        </div>
+
+        <p className="route-status">
+          Note: The free Render server may take a short time to wake up after inactivity.
+        </p>
+
+        <Link to="/nodejs" className="route-button">
+          Refresh Node.js page
+        </Link>
+      </section>
 
       <div className="route-grid">
         {projects.map(project => (
           <article className="github-card" key={project.title}>
             <h2>{project.title}</h2>
+
             <p>{project.description}</p>
 
             <div className="github-meta">
-              {project.tags.map(tag => <span className="github-badge" key={tag}>{tag}</span>)}
+              {project.tags.map(tag => (
+                <span className="github-badge" key={tag}>
+                  {tag}
+                </span>
+              ))}
             </div>
 
             <p>{project.detail}</p>
 
             <div className="github-meta">
-              <a href={project.source} target="_blank" rel="noreferrer">View source on GitHub ↗</a>
-              <a href={WEEK15_PAGE} target="_blank" rel="noreferrer">Week 15 page ↗</a>
+              <a href={project.source} target="_blank" rel="noreferrer">
+                View Source on GitHub ↗
+              </a>
+
+              <a href={WEEK15_PAGE} target="_blank" rel="noreferrer">
+                Week 15 Assignments ↗
+              </a>
             </div>
           </article>
         ))}
       </div>
 
       <section className="route-panel">
-        <h2>What I practiced</h2>
+        <h2>What I Practiced</h2>
+
         <p>
-          Node.js runtime and the event loop, CommonJS modules, asynchronous file operations, path utilities, npm scripts, environment variables, HTTP request handling, and reading and writing JSON files.
+          Node.js runtime and the event loop, CommonJS modules,
+          asynchronous file operations, path utilities, npm,
+          environment variables, HTTP request handling, and JSON files.
         </p>
       </section>
     </>
@@ -410,41 +678,81 @@ function NodeJSPage() {
 function ProjectDetail() {
   const { name } = useParams();
 
-  const repoUrl = `${API_ROOT}/repos/${GITHUB_USERNAME}/${encodeURIComponent(name)}`;
-  const commitsUrl = `${repoUrl}/commits?per_page=${COMMIT_LIMIT}`;
+  const repoUrl =
+    `${API_ROOT}/repos/${GITHUB_USERNAME}/${encodeURIComponent(name)}`;
 
-  const { data: repo, loading, error } = useFetch(repoUrl);
-  const { data: commits, loading: commitsLoading, error: commitsError } = useFetch(repo ? commitsUrl : '');
+  const commitsUrl =
+    `${repoUrl}/commits?per_page=${COMMIT_LIMIT}`;
+
+  const {
+    data: repo,
+    loading,
+    error
+  } = useFetch(repoUrl);
+
+  const {
+    data: commits,
+    loading: commitsLoading,
+    error: commitsError
+  } = useFetch(repo ? commitsUrl : '');
 
   return (
     <>
       <PageTitle title={name} />
+
       <p className="section-number">03 / REPOSITORY DETAILS</p>
       <p><Link to="/projects">← Back to projects</Link></p>
 
-      {loading && <p className="route-status">Loading repository details…</p>}
-      {error && <p className="route-error">{error}</p>}
+      {loading && (
+        <p className="route-status">Loading repository details…</p>
+      )}
+
+      {error && (
+        <p className="route-error">{error}</p>
+      )}
 
       {repo && (
         <>
           <div className="route-heading">
             <h1>{repo.name}</h1>
-            <p className="route-lead">{repo.description || 'No description provided.'}</p>
+
+            <p className="route-lead">
+              {repo.description || 'No description provided.'}
+            </p>
 
             <div className="github-meta">
-              <span className="github-badge">★ {repo.stargazers_count} stars</span>
-              <span className="github-badge">⑂ {repo.forks_count} forks</span>
-              {repo.language && <span className="github-badge">{repo.language}</span>}
+              <span className="github-badge">
+                ★ {repo.stargazers_count} stars
+              </span>
+
+              <span className="github-badge">
+                Forks: {repo.forks_count}
+              </span>
+
+              {repo.language && (
+                <span className="github-badge">{repo.language}</span>
+              )}
             </div>
 
             <p>
-              <a href={repo.html_url} target="_blank" rel="noreferrer">Open on GitHub ↗</a>
-              {repo.homepage && <> · <a href={repo.homepage} target="_blank" rel="noreferrer">Live demo ↗</a></>}
+              <a href={repo.html_url} target="_blank" rel="noreferrer">
+                Open on GitHub ↗
+              </a>
+
+              {repo.homepage && (
+                <>
+                  {' · '}
+                  <a href={repo.homepage} target="_blank" rel="noreferrer">
+                    Live demo ↗
+                  </a>
+                </>
+              )}
             </p>
           </div>
 
           <section className="route-panel">
             <h2>Repository information</h2>
+
             <p><strong>Full name:</strong> {repo.full_name}</p>
             <p><strong>Default branch:</strong> {repo.default_branch}</p>
             <p><strong>Created:</strong> {moneyDate(repo.created_at)}</p>
@@ -453,25 +761,41 @@ function ProjectDetail() {
 
             {repo.topics?.length > 0 && (
               <div className="github-meta">
-                {repo.topics.map(topic => <span className="github-badge" key={topic}>{topic}</span>)}
+                {repo.topics.map(topic => (
+                  <span className="github-badge" key={topic}>
+                    {topic}
+                  </span>
+                ))}
               </div>
             )}
           </section>
 
           <section>
             <h2>Latest {COMMIT_LIMIT} commits</h2>
-            {commitsLoading && <p className="route-status">Loading commit history…</p>}
-            {commitsError && <p className="route-error">{commitsError}</p>}
+
+            {commitsLoading && (
+              <p className="route-status">Loading commit history…</p>
+            )}
+
+            {commitsError && (
+              <p className="route-error">{commitsError}</p>
+            )}
 
             <div className="route-commits">
               {(commits || []).map(commit => (
                 <article className="route-commit" key={commit.sha}>
-                  <strong>{commit.commit.message.split('\n')[0]}</strong>
+                  <strong>
+                    {commit.commit.message.split('\n')[0]}
+                  </strong>
+
                   <p>
-                    {commit.commit.author?.name || commit.author?.login || 'Unknown author'}
+                    {commit.commit.author?.name ||
+                      commit.author?.login ||
+                      'Unknown author'}
                     {' · '}
                     {moneyDate(commit.commit.author?.date)}
                   </p>
+
                   <p><code>{commit.sha.slice(0, 7)}</code></p>
                 </article>
               ))}
@@ -493,40 +817,40 @@ function Contact() {
   const [errors, setErrors] = useState({});
   const [sent, setSent] = useState(false);
 
-  function handleChange(e) {
-    const { name, value } = e.target;
+  function handleChange(event) {
+    const { name, value } = event.target;
 
-    setForm(old => ({
-      ...old,
+    setForm(previous => ({
+      ...previous,
       [name]: value
     }));
 
-    setErrors(old => ({
-      ...old,
+    setErrors(previous => ({
+      ...previous,
       [name]: ''
     }));
   }
 
-  function handleSubmit(e) {
-    e.preventDefault();
+  function handleSubmit(event) {
+    event.preventDefault();
 
-    const next = {};
+    const nextErrors = {};
 
     if (!form.name.trim()) {
-      next.name = 'Name is required.';
+      nextErrors.name = 'Name is required.';
     }
 
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email)) {
-      next.email = 'Enter a valid email address.';
+      nextErrors.email = 'Enter a valid email address.';
     }
 
     if (!form.message.trim()) {
-      next.message = 'Message is required.';
+      nextErrors.message = 'Message is required.';
     }
 
-    setErrors(next);
+    setErrors(nextErrors);
 
-    if (Object.keys(next).length === 0) {
+    if (Object.keys(nextErrors).length === 0) {
       setSent(true);
     }
   }
@@ -538,8 +862,10 @@ function Contact() {
       <div className="route-heading">
         <p className="section-number">04 / CONTACT</p>
         <h1>Contact</h1>
+
         <p className="route-lead">
-          Use the form to send a message. This coursework form validates input locally and does not send an email.
+          Use the form to send a message. This coursework form validates
+          input locally and does not send an email.
         </p>
       </div>
 
@@ -547,12 +873,17 @@ function Contact() {
         <div className="route-contact-success">
           <h2>Thank you, {form.name}!</h2>
           <p>Your form passed validation.</p>
+
           <button
             className="route-button"
             type="button"
             onClick={() => {
               setSent(false);
-              setForm({ name: '', email: '', message: '' });
+              setForm({
+                name: '',
+                email: '',
+                message: ''
+              });
             }}
           >
             Send another message
@@ -562,17 +893,22 @@ function Contact() {
         <form className="route-form" onSubmit={handleSubmit} noValidate>
           <div>
             <label htmlFor="contact-name">Name</label>
+
             <input
               id="contact-name"
               name="name"
               value={form.name}
               onChange={handleChange}
             />
-            {errors.name && <span className="route-error">{errors.name}</span>}
+
+            {errors.name && (
+              <span className="route-error">{errors.name}</span>
+            )}
           </div>
 
           <div>
             <label htmlFor="contact-email">Email</label>
+
             <input
               id="contact-email"
               name="email"
@@ -580,11 +916,15 @@ function Contact() {
               value={form.email}
               onChange={handleChange}
             />
-            {errors.email && <span className="route-error">{errors.email}</span>}
+
+            {errors.email && (
+              <span className="route-error">{errors.email}</span>
+            )}
           </div>
 
           <div>
             <label htmlFor="contact-message">Message</label>
+
             <textarea
               id="contact-message"
               name="message"
@@ -592,7 +932,10 @@ function Contact() {
               onChange={handleChange}
               rows="6"
             />
-            {errors.message && <span className="route-error">{errors.message}</span>}
+
+            {errors.message && (
+              <span className="route-error">{errors.message}</span>
+            )}
           </div>
 
           <button type="submit">Submit message</button>
@@ -606,11 +949,18 @@ function NotFound() {
   return (
     <>
       <PageTitle title="Page not found" />
+
       <div className="route-heading">
         <p className="section-number">404</p>
         <h1>Page not found</h1>
-        <p className="route-lead">The page you requested does not exist.</p>
-        <Link className="route-button" to="/">Return home</Link>
+
+        <p className="route-lead">
+          The page you requested does not exist.
+        </p>
+
+        <Link className="route-button" to="/">
+          Return home
+        </Link>
       </div>
     </>
   );
@@ -622,7 +972,14 @@ export default function App() {
   return (
     <HashRouter>
       <Routes>
-        <Route element={<Layout darkMode={darkMode} setDarkMode={setDarkMode} />}>
+        <Route
+          element={
+            <Layout
+              darkMode={darkMode}
+              setDarkMode={setDarkMode}
+            />
+          }
+        >
           <Route index element={<Home />} />
           <Route path="about" element={<About />} />
           <Route path="projects" element={<Projects />} />
