@@ -1,0 +1,3 @@
+export const GITHUB_USERNAME = 'ERDENETSOGT-DELGERBAT';
+export const REPOSITORY_LIMIT = 10;
+export const COMMIT_LIMIT = 5;
